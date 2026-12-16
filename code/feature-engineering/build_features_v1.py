@@ -169,7 +169,7 @@ def main() -> None:
     assert len(canonical) == 208, len(canonical)
     expected_built = [n for n in canonical.canonical_name
                       if n not in NOT_BUILT]
-    assert len(expected_built) == 206, len(expected_built)
+    assert len(expected_built) == 207, len(expected_built)
 
     source_cols = (
         ["record_id", "record_kind", "sex_recorded", "age_years",
