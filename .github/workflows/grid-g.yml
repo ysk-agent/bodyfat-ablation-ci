@@ -1,0 +1,40 @@
+name: grid-g
+on:
+  workflow_dispatch:
+    inputs:
+      cells:
+        description: "JSON array of cell objects (max 20)"
+        required: true
+        type: string
+jobs:
+  cell:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        cell: ${{ fromJSON(inputs.cells) }}
+    name: cell-${{ matrix.cell.id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install deps
+        run: pip install -q lightgbm pandas pyarrow scikit-learn numpy httpx
+      - name: Fetch public NHANES
+        run: python data/nhanes/acquire_nhanes.py --pause 0.2
+      - name: Build pooled
+        run: python data/pooled/build_pooled.py --download
+      - name: Build features
+        run: python code/feature-engineering/build_features_v1.py
+      - name: Make splits
+        run: python results/wave3/shared/make_splits.py
+      - name: Train cell
+        env:
+          ABLATION_SEED: "${{ matrix.cell.seed }}"
+          CELL_JSON: ${{ toJSON(matrix.cell) }}
+        run: python driver2.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: metrics-${{ matrix.cell.id }}
+          path: metrics.json
