@@ -1,0 +1,31 @@
+name: seed-sweep
+on: [push, workflow_dispatch]
+jobs:
+  seed:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        seed: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Install deps
+        run: pip install -q lightgbm pandas pyarrow scikit-learn numpy httpx
+      - name: Fetch public NHANES
+        run: python data/nhanes/acquire_nhanes.py --pause 0.2
+      - name: Build pooled
+        run: python data/pooled/build_pooled.py --download
+      - name: Build features
+        run: python code/feature-engineering/build_features_v1.py
+      - name: Make splits
+        run: python results/wave3/shared/make_splits.py
+      - name: Train condition 14 with seed
+        env: {ABLATION_SEED: "${{ matrix.seed }}"}
+        run: python driver.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: metrics-seed-${{ matrix.seed }}
+          path: metrics.json
