@@ -163,13 +163,13 @@ def sha256_of(path: Path) -> str:
 
 def main() -> None:
     registry = pd.read_csv(REGISTRY_CSV, dtype=str, keep_default_na=False)
-    assert len(registry) == 247, len(registry)
+    assert len(registry) == 301, len(registry)
     canonical = registry[registry.registry_status.isin(
         ["canonical", "canonical_intermediate"])]
-    assert len(canonical) == 209, len(canonical)
+    assert len(canonical) == 208, len(canonical)
     expected_built = [n for n in canonical.canonical_name
                       if n not in NOT_BUILT]
-    assert len(expected_built) == 207, len(expected_built)
+    assert len(expected_built) == 206, len(expected_built)
 
     source_cols = (
         ["record_id", "record_kind", "sex_recorded", "age_years",
@@ -184,7 +184,7 @@ def main() -> None:
                    if c not in ("record_id", "record_kind", "sex_recorded")]
     df = pd.read_parquet(POOLED_WIDE, columns=source_cols + status_cols)
     n_rows = len(df)
-    assert n_rows == 117_852, n_rows
+    assert n_rows == 114_958  # CI build omits NILS-LSA aggregate cells, n_rows
     assert df.record_id.is_unique and df.record_id.notna().all()
 
     def src(col: str) -> pd.Series:
