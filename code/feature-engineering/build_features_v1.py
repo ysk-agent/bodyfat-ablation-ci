@@ -103,6 +103,7 @@ NOT_BUILT = {
     ),
 }
 EXCLUDED_STATUS = {
+    "canonical_sex_normalized": ("not_built_fold_dependent", "Sex-normalized variants are fold-dependent and computed at training time."),
     "legacy_existing": (
         "excluded_legacy_existing",
         "Legacy pooled definition differs from the canonical fixed "
